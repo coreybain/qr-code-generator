@@ -238,6 +238,10 @@ export function QRStudio() {
     );
   }, []);
 
+  const handleQrReady = useCallback((qr: QRCodeStyling | null) => {
+    qrRef.current = qr;
+  }, []);
+
   const handleCreate = useCallback(() => {
     if (!clientId) return;
     void createProject({ clientId, title: "New badge" }).then((id) => {
@@ -441,9 +445,7 @@ export function QRStudio() {
                       content={draft.content}
                       logoUrl={draft.logoUrl}
                       options={draft.qrOptions}
-                      onReady={(qr) => {
-                        qrRef.current = qr;
-                      }}
+                      onReady={handleQrReady}
                     />
                   </div>
                 </div>
@@ -453,9 +455,7 @@ export function QRStudio() {
                     content={draft.content}
                     logoUrl={draft.logoUrl}
                     options={draft.qrOptions}
-                    onReady={(qr) => {
-                      qrRef.current = qr;
-                    }}
+                    onReady={handleQrReady}
                   />
                 </div>
               )}

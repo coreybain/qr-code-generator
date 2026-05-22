@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useRef } from "react";
 import QRCodeStyling, {
   type CornerDotType,
   type CornerSquareType,
@@ -30,7 +30,7 @@ type QRPreviewProps = {
   onReady?: (qr: QRCodeStyling | null) => void;
 };
 
-export function QRPreview({
+export const QRPreview = memo(function QRPreview({
   content,
   logoUrl,
   options,
@@ -39,6 +39,11 @@ export function QRPreview({
 }: QRPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const qrRef = useRef<QRCodeStyling | null>(null);
+  const onReadyRef = useRef(onReady);
+
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
 
   const qrConfig = useMemo<Partial<Options>>(
     () => ({
@@ -82,20 +87,20 @@ export function QRPreview({
     if (!qrRef.current) {
       qrRef.current = new QRCodeStyling(qrConfig);
       qrRef.current.append(containerRef.current);
-      onReady?.(qrRef.current);
+      onReadyRef.current?.(qrRef.current);
       return;
     }
 
     qrRef.current.update(qrConfig);
-    onReady?.(qrRef.current);
-  }, [onReady, qrConfig]);
+    onReadyRef.current?.(qrRef.current);
+  }, [qrConfig]);
 
   useEffect(() => {
-    return () => onReady?.(null);
-  }, [onReady]);
+    return () => onReadyRef.current?.(null);
+  }, []);
 
   return <div ref={containerRef} className={className} />;
-}
+});
 
 export async function downloadQr(
   qr: QRCodeStyling | null,
